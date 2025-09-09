@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contatos Recebidos - A Delícia do Brigadeiro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>A Delícia do Brigadeiro</h1>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-link">← Voltar ao Site</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="contatos-admin">
+            <h2>Contatos Recebidos</h2>
+            
+            <!-- Estatísticas -->
+            <div class="estatisticas">
+                <div class="estatistica-item">
+                    <span class="estatistica-numero" id="total-contatos">-</span>
+                    <span class="estatistica-label">Total de Contatos</span>
+                </div>
+                <div class="estatistica-item">
+                    <span class="estatistica-numero" id="contatos-hoje">-</span>
+                    <span class="estatistica-label">Contatos Hoje</span>
+                </div>
+            </div>
+            
+            {% if contatos %}
+                <div class="contatos-lista">
+                    {% for contato in contatos %}
+                        <div class="contato-item">
+                            <div class="contato-header">
+                                <h3>{{ contato.nome }}</h3>
+                                <div class="contato-meta">
+                                    <span class="contato-data">{{ contato.data }}</span>
+                                    {% if contato.id %}
+                                        <span class="contato-id">#{{ contato.id }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="contato-email"><strong>E-mail:</strong> {{ contato.email }}</p>
+                            <div class="contato-mensagem">
+                                <strong>Mensagem:</strong>
+                                <p>{{ contato.mensagem }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="nenhum-contato">Nenhum contato recebido ainda.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Receita de Brigadeiro</p>
+    </footer>
+
+    <script>
+        // Carregar estatísticas
+        async function carregarEstatisticas() {
+            try {
+                const response = await fetch('/api/estatisticas');
+                const stats = await response.json();
+                
+                document.getElementById('total-contatos').textContent = stats.total_contatos;
+                document.getElementById('contatos-hoje').textContent = stats.contatos_hoje;
+            } catch (error) {
+                console.error('Erro ao carregar estatísticas:', error);
+            }
+        }
+        
+        // Carregar estatísticas quando a página carregar
+        document.addEventListener('DOMContentLoaded', carregarEstatisticas);
+    </script>
+
+</body>
+</html>
